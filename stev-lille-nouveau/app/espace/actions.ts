@@ -39,7 +39,7 @@ export async function publishPost(formData: FormData) {
 }
 
 export async function createReport(formData: FormData) {
-  const { supabase } = await import("@/lib/supabase/server").then(m => m.createClient());
+  const supabase = await import("@/lib/supabase/server").then(m => m.createClient());
   const category = String(formData.get("category") || "").trim();
   const description = String(formData.get("description") || "").trim();
   if (!category || !description) throw new Error("Catégorie et description obligatoires.");
