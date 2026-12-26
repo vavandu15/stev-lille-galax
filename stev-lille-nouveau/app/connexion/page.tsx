@@ -1,21 +1,71 @@
+
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 
-async function signIn(formData: FormData) {
+async function signInWithDiscord() {
   "use server";
-  const email = String(formData.get("email") || "");
-  const password = String(formData.get("password") || "");
+
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) redirect("/connexion?erreur=identifiants");
-  redirect("/espace");
+  const headerList = await headers();
+  const host = headerList.get("x-forwarded-host") || headerList.get("host");
+  const protocol = headerList.get("x-forwarded-proto") || "https";
+
+  if (!host) redirect("/connexion?erreur=discord");
+
+  const origin = `${protocol}://${host}`;
+
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "discord",
+    options: {
+      redirectTo: `${origin}/auth/callback`,
+      scopes: "identify guilds.members.read",
+    },
+  });
+
+  if (error || !data.url) {
+    redirect("/connexion?erreur=discord");
+  }
+
+  redirect(data.url);
 }
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ erreur?: string }>;
+}) {
   const params = await searchParams;
-  return <main className="login-shell"><div className="login-card"><Link className="brand" href="/"><span className="brand-icon">S</span><span>STEV <small>LILLE · GALAX RP</small></span></Link><span className="kicker green">ACCÈS SÉCURISÉ</span><h1>Connexion</h1><p>Réservé aux Agents et à la Direction.</p>
-    {params.erreur && <p className="error">Adresse e-mail ou mot de passe incorrect.</p>}
-    <form action={signIn} className="form"><label>Adresse e-mail<input name="email" type="email" autoComplete="username" required /></label><label>Mot de passe<input name="password" type="password" autoComplete="current-password" required /></label><button className="button" type="submit">Se connecter</button></form>
-    <Link href="/" className="back">← Retour au site public</Link></div></main>;
+
+  return (
+    <main className="login-shell">
+      <div className="login-card">
+        <Link className="brand" href="/">
+          <span className="brand-icon">S</span>
+          <span>STEV <small>LILLE · GALAX RP</small></span>
+        </Link>
+
+        <span className="kicker green">ACCÈS SÉCURISÉ</span>
+        <h1>Connexion</h1>
+        <p>Accès réservé aux Agents et à la Direction.</p>
+
+        {params.erreur && (
+          <p className="error">
+            La connexion Discord a échoué. Réessaie.
+          </p>
+        )}
+
+        <form action={signInWithDiscord} className="form">
+          <button className="button" type="submit">
+            Se connecter avec Discord
+          </button>
+        </form>
+
+        <Link href="/" className="back">
+          ← Retour au site public
+        </Link>
+      </div>
+    </main>
+  );
 }
