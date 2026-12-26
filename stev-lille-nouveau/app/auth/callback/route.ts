@@ -103,9 +103,16 @@ export async function GET(request: Request) {
     );
 
   if (profileError) {
-    await supabase.auth.signOut();
-    return redirectTo(request, "/connexion?erreur=profil");
-  }
+  console.error("ERREUR CREATION PROFIL :", {
+    message: profileError.message,
+    code: profileError.code,
+    details: profileError.details,
+    hint: profileError.hint,
+  });
+
+  await supabase.auth.signOut();
+  return redirectTo(request, "/connexion?erreur=profil");
+}
 
   return redirectTo(request, "/espace");
 }
