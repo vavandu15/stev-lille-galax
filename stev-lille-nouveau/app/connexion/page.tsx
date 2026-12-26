@@ -14,7 +14,7 @@ async function signInWithDiscord() {
 
   if (!host) redirect("/connexion?erreur=discord");
 
-  const origin = `${protocol}://${host}`;
+  const origin = "https://celebrated-delight-production-823d4f32.up.railway.app";
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "discord",
