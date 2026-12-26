@@ -1,0 +1,6 @@
+import Link from "next/link";
+import { createReport } from "@/app/espace/actions";
+
+export default function ReportPage() {
+  return <main className="page-shell"><header className="topbar wrap"><Link className="brand" href="/"><span className="brand-icon">S</span><span>STEV <small>LILLE · GALAX RP</small></span></Link><Link href="/">Accueil</Link></header><section className="wrap page-content narrow"><span className="kicker green">ESPACE CITOYENS</span><h1>Signaler un <em>problème</em></h1><p className="lead">Ce formulaire est destiné aux signalements liés à l'univers roleplay du STEV.</p><form action={createReport} className="form panel"><label>Catégorie<select name="category" required><option value="">Choisir une catégorie</option><option>Problème lié à une intervention</option><option>Comportement d'un employé</option><option>Information incorrecte</option><option>Autre</option></select></label><label>Description<textarea name="description" rows={6} required minLength={10} maxLength={4000}/></label><p className="hint">Ne joins pas d'informations personnelles sensibles. Les pièces jointes seront ajoutées dans une prochaine étape sécurisée.</p><button className="button" type="submit">Envoyer le signalement</button></form></section></main>;
+}
