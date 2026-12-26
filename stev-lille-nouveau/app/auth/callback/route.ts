@@ -8,7 +8,12 @@ const DIRECTION_ROLE_ID = "1577012044157288549";
 const AGENT_ROLE_ID = "1575273361884319904";
 
 function redirectTo(request: Request, path: string) {
-  return NextResponse.redirect(new URL(path, request.url));
+  return NextResponse.redirect(
+    new URL(
+      path,
+      "https://celebrated-delight-production-823d4f32.up.railway.app"
+    )
+  );
 }
 
 export async function GET(request: Request) {
