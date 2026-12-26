@@ -9,12 +9,13 @@ async function signInWithDiscord() {
 
   const supabase = await createClient();
   const headerList = await headers();
-  const host = headerList.get("x-forwarded-host") || headerList.get("host");
-  const protocol = headerList.get("x-forwarded-proto") || "https";
+  const host =
+    headerList.get("x-forwarded-host") || headerList.get("host");
 
   if (!host) redirect("/connexion?erreur=discord");
 
-  const origin = "https://celebrated-delight-production-823d4f32.up.railway.app";
+  const origin =
+    "https://celebrated-delight-production-823d4f32.up.railway.app";
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "discord",
@@ -38,21 +39,36 @@ export default async function LoginPage({
 }) {
   const params = await searchParams;
 
+  const errorMessages: Record<string, string> = {
+    discord: "La connexion Discord a échoué. Réessaie.",
+    acces_refuse: "Ton accès n'a pas pu être autorisé.",
+    configuration: "Erreur de configuration du serveur.",
+    profil: "Impossible de créer ton profil.",
+    bloque: "Ton compte est actuellement bloqué.",
+  };
+
   return (
     <main className="login-shell">
       <div className="login-card">
         <Link className="brand" href="/">
           <span className="brand-icon">S</span>
-          <span>STEV <small>LILLE · GALAX RP</small></span>
+          <span>
+            STEV <small>LILLE · GALAX RP</small>
+          </span>
         </Link>
 
         <span className="kicker green">ACCÈS SÉCURISÉ</span>
         <h1>Connexion</h1>
-        <p>Accès réservé aux Agents et à la Direction.</p>
+
+        <p>
+          Connecte-toi avec Discord pour accéder à ton espace
+          citoyen ou professionnel.
+        </p>
 
         {params.erreur && (
           <p className="error">
-            La connexion Discord a échoué. Réessaie.
+            {errorMessages[params.erreur] ||
+              "Une erreur est survenue pendant la connexion."}
           </p>
         )}
 
