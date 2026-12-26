@@ -8,7 +8,7 @@ const DIRECTION_ROLE_ID = "1577012044157288549";
 const AGENT_ROLE_ID = "1575273361884319904";
 
 const RAILWAY_URL =
-  "https://celebrated-delight-production-823d4f32.up.railway.app";
+  "https://stev-lille-galax.up.railway.app";
 
 function redirectTo(path: string) {
   return NextResponse.redirect(new URL(path, RAILWAY_URL));
