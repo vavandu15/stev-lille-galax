@@ -383,10 +383,7 @@ export default async function StaffArea() {
                   Titre du lieu
                   <input name="title" required maxLength={100} />
                 </label>
-                <label>
-                  Adresse ou repère RP
-                  <input name="address" maxLength={180} />
-                </label>
+                
                 <label>
                   Description
                   <textarea name="description" required rows={3} />
