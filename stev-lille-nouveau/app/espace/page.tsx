@@ -2,7 +2,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth";
-import { publishDirection, publishPost } from "./actions";
+import {
+  publishDirection,
+  publishPost,
+  replyToReport,
+  updateReportStatus,
+  deleteReport,
+} from "./actions";
 import SignOut from "./signout";
 
 export default async function StaffArea() {
@@ -33,21 +39,70 @@ export default async function StaffArea() {
         .limit(8)
     : { data: [] };
 
-  // Seule la Direction récupère les demandes.
-  // Les règles RLS Supabase restent la protection principale.
   const { data: reports } = isDirection
     ? await supabase
         .from("reports")
-        .select("id,category,description,status,visibility,created_at")
+        .select(
+          "id,category,description,status,visibility,created_at,user_id,assigned_to"
+        )
         .order("created_at", { ascending: false })
-        .limit(50)
+        .limit(100)
     : { data: [] };
 
   const internalReports =
-    reports?.filter((report) => report.visibility === "internal") ?? [];
+    reports?.filter((r) => r.visibility === "internal") ?? [];
 
   const publicReports =
-    reports?.filter((report) => report.visibility !== "internal") ?? [];
+    reports?.filter((r) => r.visibility !== "internal") ?? [];
+
+  const activeReports = reports?.filter(
+    (r) => r.status !== "Traité" && r.status !== "Fermé"
+  ) ?? [];
+
+  const treatedReports = reports?.filter(
+    (r) => r.status === "Traité" || r.status === "Fermé"
+  ) ?? [];
+
+  const reportIds = reports?.map((r) => r.id) ?? [];
+
+  const { data: messages } =
+    isDirection && reportIds.length
+      ? await supabase
+          .from("report_messages")
+          .select("id,report_id,sender_id,message,created_at,deleted_at")
+          .in("report_id", reportIds)
+          .order("created_at", { ascending: true })
+      : { data: [] };
+
+  const senderIds = [...new Set(
+    (messages ?? []).map((m) => m.sender_id)
+  )];
+
+  const { data: staffProfiles } =
+    isDirection && senderIds.length
+      ? await supabase
+          .from("profiles")
+          .select("id,display_name,role")
+          .in("id", senderIds)
+      : { data: [] };
+
+  const { data: citizenProfiles } =
+    isDirection && senderIds.length
+      ? await supabase
+          .from("citizen_profiles")
+          .select("id,display_name")
+          .in("id", senderIds)
+      : { data: [] };
+
+  const senderName = (id: string) => {
+    const staff = staffProfiles?.find((p) => p.id === id);
+    if (staff) {
+      return `${staff.display_name || "Personnel"} (${staff.role})`;
+    }
+
+    const citizen = citizenProfiles?.find((p) => p.id === id);
+    return citizen?.display_name || "Citoyen";
+  };
 
   let interventionQuery = supabase
     .from("interventions")
@@ -60,6 +115,129 @@ export default async function StaffArea() {
   }
 
   const { data: interventions } = await interventionQuery;
+
+  const renderReport = (report: NonNullable<typeof reports>[number]) => {
+    const reportMessages =
+      messages?.filter((m) => m.report_id === report.id) ?? [];
+
+    return (
+      <article
+        key={report.id}
+        className="panel"
+        style={{ marginBottom: "18px", padding: "20px" }}
+      >
+        <div className="section-heading compact">
+          <h3>{report.category || "Demande citoyenne"}</h3>
+          <p>
+            {report.visibility === "internal"
+              ? "Ticket interne — Direction uniquement"
+              : "Ticket public"}
+          </p>
+        </div>
+
+        <p>{report.description}</p>
+
+        <small>
+          Statut : <b>{report.status || "Nouveau"}</b> ·{" "}
+          {new Date(report.created_at).toLocaleString("fr-FR")}
+        </small>
+
+        <div style={{ marginTop: "20px" }}>
+          <h4>Conversation</h4>
+
+          {reportMessages.length ? (
+            <div className="table-list">
+              {reportMessages.map((message) => (
+                <div
+                  key={message.id}
+                  style={{
+                    padding: "12px",
+                    marginBottom: "8px",
+                    borderRadius: "10px",
+                    background: "#f1f5f0",
+                  }}
+                >
+                  <b>{senderName(message.sender_id)}</b>
+                  <small style={{ display: "block" }}>
+                    {new Date(message.created_at).toLocaleString("fr-FR")}
+                  </small>
+
+                  {message.deleted_at ? (
+                    <p><i>Message supprimé par la Direction.</i></p>
+                  ) : (
+                    <p style={{ whiteSpace: "pre-wrap" }}>
+                      {message.message}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="empty-state">Aucun message pour le moment.</p>
+          )}
+
+          <form action={replyToReport} className="form">
+            <input type="hidden" name="report_id" value={report.id} />
+            <label>
+              Répondre au membre
+              <textarea
+                name="message"
+                required
+                maxLength={5000}
+                rows={3}
+                placeholder="Écris ta réponse..."
+              />
+            </label>
+            <button className="button" type="submit">
+              Envoyer la réponse
+            </button>
+          </form>
+
+          <form action={updateReportStatus} className="form">
+            <input type="hidden" name="report_id" value={report.id} />
+            <label>
+              Modifier le statut
+              <select
+                name="status"
+                defaultValue={report.status || "Nouveau"}
+              >
+                <option value="Nouveau">Nouveau</option>
+                <option value="En cours">En cours</option>
+                <option value="En attente">En attente</option>
+                <option value="Traité">Traité</option>
+                <option value="Fermé">Fermé</option>
+                <option value="Réouvert">Réouvert</option>
+              </select>
+            </label>
+            <button className="button" type="submit">
+              Enregistrer le statut
+            </button>
+          </form>
+
+          <details style={{ marginTop: "15px" }}>
+            <summary style={{ cursor: "pointer", color: "#a12626" }}>
+              Supprimer définitivement ce ticket
+            </summary>
+
+            <form action={deleteReport} className="form">
+              <input type="hidden" name="report_id" value={report.id} />
+              <label>
+                Tape SUPPRIMER pour confirmer
+                <input name="confirmation" required />
+              </label>
+              <button
+                className="button"
+                type="submit"
+                style={{ background: "#a12626" }}
+              >
+                Confirmer la suppression
+              </button>
+            </form>
+          </details>
+        </div>
+      </article>
+    );
+  };
 
   return (
     <main className="page-shell staff-shell">
@@ -83,29 +261,26 @@ export default async function StaffArea() {
       <div className="staff-layout">
         <aside className="staff-sidebar">
           <div className="sidebar-heading">NAVIGATION</div>
-
           <nav>
             <a href="#dashboard">⌂ Tableau de bord</a>
             <a href="#interventions">▤ Interventions</a>
             <a href="#interventions">▦ Planning</a>
             <a href="/directions">⌖ Directions</a>
-
             {isDirection && (
               <>
+                <a href="#active-reports">▧ Tickets actifs</a>
                 <a href="#internal-reports">▧ Demandes internes</a>
                 <a href="#public-reports">▧ Demandes publiques</a>
+                <a href="#treated-reports">▧ Tickets traités</a>
                 <a href="#publications">✎ Publications</a>
               </>
             )}
-
             <Link href="/">↗ Site public</Link>
           </nav>
 
           <div className="sidebar-footer">
             STEV LILLE GALAX RP
-            <small>
-              {isDirection ? "Espace Direction" : "Espace Agent"}
-            </small>
+            <small>{isDirection ? "Espace Direction" : "Espace Agent"}</small>
           </div>
         </aside>
 
@@ -114,17 +289,16 @@ export default async function StaffArea() {
           <nav>
             <a href="#dashboard">Tableau de bord</a>
             <a href="#interventions">Interventions</a>
-            <a href="#interventions">Planning</a>
             <a href="/directions">Directions</a>
-
             {isDirection && (
               <>
+                <a href="#active-reports">Tickets actifs</a>
                 <a href="#internal-reports">Demandes internes</a>
                 <a href="#public-reports">Demandes publiques</a>
+                <a href="#treated-reports">Tickets traités</a>
                 <a href="#publications">Publications</a>
               </>
             )}
-
             <Link href="/">Site public</Link>
           </nav>
         </details>
@@ -134,9 +308,7 @@ export default async function StaffArea() {
             ESPACE {isDirection ? "DIRECTION" : "AGENTS"}
           </span>
 
-          <h1>
-            Tableau de <em>bord</em>
-          </h1>
+          <h1>Tableau de <em>bord</em></h1>
 
           <p className="lead">
             Bienvenue dans l'espace professionnel du STEV Lille Galax RP.
@@ -144,57 +316,49 @@ export default async function StaffArea() {
 
           {isDirection && (
             <>
-              <div id="internal-reports" className="section-heading compact">
-                <h2>Demandes internes</h2>
-                <p>
-                  Espace confidentiel réservé exclusivement à la Direction.
-                </p>
+              <div id="active-reports" className="section-heading compact">
+                <h2>Tickets actifs ({activeReports.length})</h2>
+                <p>Demandes nécessitant encore un suivi.</p>
               </div>
 
-              <div className="table-list">
-                {internalReports.length ? (
-                  internalReports.map((report) => (
-                    <article key={report.id}>
-                      <b>{report.category || "Demande interne"}</b>
-                      <p>{report.description}</p>
-                      <small>
-                        {report.status || "Nouveau"} ·{" "}
-                        {new Date(report.created_at).toLocaleString("fr-FR")}
-                      </small>
-                    </article>
-                  ))
-                ) : (
-                  <p className="empty-state">
-                    Aucune demande interne enregistrée.
-                  </p>
-                )}
+              {activeReports.length ? (
+                activeReports.map(renderReport)
+              ) : (
+                <p className="empty-state">Aucun ticket actif.</p>
+              )}
+
+              <div id="internal-reports" className="section-heading compact">
+                <h2>Demandes internes</h2>
+                <p>Réservées exclusivement à la Direction.</p>
               </div>
+
+              {internalReports.length ? (
+                internalReports.map(renderReport)
+              ) : (
+                <p className="empty-state">Aucune demande interne.</p>
+              )}
 
               <div id="public-reports" className="section-heading compact">
                 <h2>Demandes publiques</h2>
-                <p>
-                  Demandes citoyennes accessibles à la Direction et aux Agents.
-                </p>
+                <p>Demandes citoyennes accessibles à la Direction.</p>
               </div>
 
-              <div className="table-list">
-                {publicReports.length ? (
-                  publicReports.map((report) => (
-                    <article key={report.id}>
-                      <b>{report.category || "Demande citoyenne"}</b>
-                      <p>{report.description}</p>
-                      <small>
-                        {report.status || "Nouveau"} ·{" "}
-                        {new Date(report.created_at).toLocaleString("fr-FR")}
-                      </small>
-                    </article>
-                  ))
-                ) : (
-                  <p className="empty-state">
-                    Aucune demande publique enregistrée.
-                  </p>
-                )}
+              {publicReports.length ? (
+                publicReports.map(renderReport)
+              ) : (
+                <p className="empty-state">Aucune demande publique.</p>
+              )}
+
+              <div id="treated-reports" className="section-heading compact">
+                <h2>Tickets traités et fermés ({treatedReports.length})</h2>
+                <p>Historique conservé, consultable et réouvrable.</p>
               </div>
+
+              {treatedReports.length ? (
+                treatedReports.map(renderReport)
+              ) : (
+                <p className="empty-state">Aucun ticket traité.</p>
+              )}
 
               <div id="publications" className="section-heading compact">
                 <h2>Publier une direction</h2>
@@ -210,17 +374,14 @@ export default async function StaffArea() {
                   Titre du lieu
                   <input name="title" required maxLength={100} />
                 </label>
-
                 <label>
                   Adresse ou repère RP
                   <input name="address" maxLength={180} />
                 </label>
-
                 <label>
                   Description
                   <textarea name="description" required rows={3} />
                 </label>
-
                 <label>
                   Photo (JPG, PNG ou WEBP — 8 Mo maximum)
                   <input
@@ -229,7 +390,6 @@ export default async function StaffArea() {
                     accept="image/jpeg,image/png,image/webp"
                   />
                 </label>
-
                 <button className="button" type="submit">
                   Publier la direction
                 </button>
@@ -244,12 +404,10 @@ export default async function StaffArea() {
                   Titre
                   <input name="title" required maxLength={120} />
                 </label>
-
                 <label>
                   Texte
                   <textarea name="body" required rows={3} />
                 </label>
-
                 <button className="button" type="submit">
                   Publier l'actualité
                 </button>
@@ -272,9 +430,7 @@ export default async function StaffArea() {
                     </article>
                   ))
                 ) : (
-                  <p className="empty-state">
-                    Aucune direction publiée.
-                  </p>
+                  <p className="empty-state">Aucune direction publiée.</p>
                 )}
               </div>
             </>
@@ -321,4 +477,3 @@ export default async function StaffArea() {
     </main>
   );
 }
-
