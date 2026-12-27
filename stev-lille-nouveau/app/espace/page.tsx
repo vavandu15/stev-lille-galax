@@ -505,6 +505,26 @@ export default async function StaffArea() {
             Enregistrer les modifications
           </button>
         </form>
+                <form action={deletePost} className="form">
+          <input type="hidden" name="id" value={post.id} />
+
+          <label>
+            Tape SUPPRIMER pour confirmer
+            <input
+              name="confirmation"
+              required
+              placeholder="SUPPRIMER"
+            />
+          </label>
+
+          <button
+            className="button"
+            type="submit"
+            style={{ background: "#a12626" }}
+          >
+            Supprimer cette actualité
+          </button>
+        </form>
       </article>
     ))
   ) : (
