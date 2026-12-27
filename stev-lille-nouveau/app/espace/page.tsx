@@ -1,3 +1,7 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getCurrentProfile } from "@/lib/auth";
+
 import {
   publishDirection,
   publishPost,
@@ -6,8 +10,8 @@ import {
   updateReportStatus,
   deleteReport,
 } from "./actions";
-import SignOut from "./signout";
 
+import SignOut from "./signout";
 export default async function StaffArea() {
   const { supabase, user, profile } = await getCurrentProfile();
 
