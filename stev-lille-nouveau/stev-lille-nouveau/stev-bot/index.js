@@ -79,7 +79,7 @@ async function getNotificationText(notification) {
     report?.category || payload.category || "votre demande";
 
   const lines = [
-    "🌿 **STEV Lille Galax — Notification**",
+    "**STEV Lille Galax — Notification**",
     ""
   ];
 
