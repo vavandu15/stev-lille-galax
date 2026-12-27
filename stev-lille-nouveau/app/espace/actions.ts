@@ -176,6 +176,29 @@ export async function publishPost(formData: FormData) {
   revalidatePath("/");
   revalidatePath("/espace");
 }
+export async function updatePost(formData: FormData) {
+  const { supabase } = await requireRole(["direction"]);
+
+  const id = String(formData.get("id") || "").trim();
+  const title = String(formData.get("title") || "").trim();
+  const body = String(formData.get("body") || "").trim();
+
+  if (!id || !title || !body) {
+    throw new Error("Informations de l'actualité manquantes.");
+  }
+
+  const { error } = await supabase
+    .from("posts")
+    .update({ title, body })
+    .eq("id", id);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath("/");
+  revalidatePath("/espace");
+}
 export async function replyToReport(formData: FormData) {
   const { supabase, user } = await requireRole(["direction"]);
 
