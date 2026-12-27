@@ -114,9 +114,10 @@ export async function sendReportMessage(formData: FormData) {
     message,
   });
 
-  if (error) {
-    throw new Error("Impossible d'envoyer le message.");
-  }
+ if (error) {
+  console.error("Erreur Supabase report_messages :", error);
+  throw new Error(`Impossible d'envoyer le message : ${error.message}`);
+}
 
   revalidatePath("/espace-citoyen");
   redirect("/espace-citoyen?envoye=1");
