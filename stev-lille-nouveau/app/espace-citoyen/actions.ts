@@ -69,8 +69,17 @@ export async function createReport(formData: FormData) {
   });
 
   if (error) {
-    throw new Error("Impossible de créer le ticket.");
-  }
+  console.error("Erreur Supabase création ticket :", {
+    code: error.code,
+    message: error.message,
+    details: error.details,
+    hint: error.hint,
+  });
+
+  throw new Error(
+    `Impossible de créer le ticket : ${error.message}`
+  );
+}
 
   revalidatePath("/espace-citoyen");
   redirect("/espace-citoyen?envoye=1");
