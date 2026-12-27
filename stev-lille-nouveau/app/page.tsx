@@ -73,13 +73,12 @@ export default async function Home() {
             <h2>Nos missions au <em>quotidien</em></h2>
           </div>
           <p>
-            Un service fictif dédié à l'entretien et à la valorisation
-            des espaces verts de notre univers roleplay.
+            Un service dédié à l'entretien de la ville.
           </p>
         </div>
 
         <div className="feature-grid">
-          {["Entretien des espaces verts", "Fleurissement et plantations", "Propreté et valorisation des parcs", "Interventions et événements RP"].map((item, i) => (
+          {["Entretien des espaces verts", "Réparation des infrastructures", "Nettoyage de la ville", "Interventions et préparation d'événements"].map((item, i) => (
             <article className="feature" key={item}>
               <span>0{i + 1}</span>
               <h3>{item}</h3>
@@ -103,8 +102,36 @@ export default async function Home() {
               <article className="news-card" key={post.id}>
                 <span className="tag">INFORMATION</span>
                 <h3>{post.title}</h3>
-                <p>{post.body}</p>
-                <small>{new Date(post.created_at).toLocaleDateString("fr-FR")}</small>
+                
+<p>{post.body}</p>
+
+{post.image_urls?.length > 0 && (
+  <div className="news-gallery">
+    {post.image_urls.map((url: string, index: number) => (
+      <a
+        key={url}
+        href={url}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`Agrandir la photo ${index + 1}`}
+      >
+        <img
+          src={url}
+          alt={`${post.title} — photo ${index + 1}`}
+          style={{
+            width: "100%",
+            height: "180px",
+            objectFit: "cover",
+            borderRadius: "10px",
+          }}
+        />
+      </a>
+    ))}
+  </div>
+)}
+
+<small>{new Date(post.created_at).toLocaleDateString("fr-FR")}</small>
+
               </article>
             )) : (
               <article className="news-card">
