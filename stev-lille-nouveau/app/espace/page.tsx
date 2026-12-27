@@ -6,6 +6,7 @@ import {
   publishDirection,
   publishPost,
   updatePost,
+  deletePost,
   replyToReport,
   updateReportStatus,
   deleteReport,
