@@ -30,8 +30,14 @@ async function logActivity(
   });
 
   if (error) {
-    throw new Error("Impossible d'enregistrer l'action dans le journal : " + error.message);
+    throw new Error("Erreur du journal d'activité : " + error.message);
   }
+}
+
+function refreshTicketPages() {
+  revalidatePath("/espace");
+  revalidatePath("/espace-citoyen");
+  revalidatePath("/tickets");
 }
 
 export async function publishDirection(formData: FormData) {
@@ -117,7 +123,6 @@ export async function publishPost(formData: FormData) {
   revalidatePath("/espace");
 }
 
-// Répondre à un ticket
 export async function replyToReport(formData: FormData) {
   const { supabase, user } = await requireRole(["direction"]);
 
@@ -134,7 +139,7 @@ export async function replyToReport(formData: FormData) {
 
   const { data: report, error: reportError } = await supabase
     .from("reports")
-    .select("id, visibility, user_id")
+    .select("id, visibility, user_id, status")
     .eq("id", reportId)
     .single();
 
@@ -159,18 +164,19 @@ export async function replyToReport(formData: FormData) {
     { visibility: report.visibility }
   );
 
-  revalidatePath("/espace");
-  revalidatePath("/espace-citoyen");
+  refreshTicketPages();
 }
 
-// Modifier le statut d'un ticket
 export async function updateReportStatus(formData: FormData) {
   const { supabase, user } = await requireRole(["direction"]);
 
   const reportId = String(formData.get("report_id") || "").trim();
   const status = String(formData.get("status") || "").trim();
 
-  if (!reportId || !REPORT_STATUSES.includes(status as typeof REPORT_STATUSES[number])) {
+  if (
+    !reportId ||
+    !REPORT_STATUSES.includes(status as (typeof REPORT_STATUSES)[number])
+  ) {
     throw new Error("Ticket ou statut invalide.");
   }
 
@@ -184,20 +190,16 @@ export async function updateReportStatus(formData: FormData) {
     throw new Error("Ticket introuvable.");
   }
 
-  const updateData: Record<string, unknown> = {
-    status,
-    updated_at: new Date().toISOString(),
-  };
-
-  if (status === "Fermé" || status === "Traité") {
-    updateData.closed_at = new Date().toISOString();
-  } else {
-    updateData.closed_at = null;
-  }
+  const now = new Date().toISOString();
 
   const { error } = await supabase
     .from("reports")
-    .update(updateData)
+    .update({
+      status,
+      updated_at: now,
+      closed_at:
+        status === "Fermé" || status === "Traité" ? now : null,
+    })
     .eq("id", reportId);
 
   if (error) throw new Error(error.message);
@@ -214,11 +216,9 @@ export async function updateReportStatus(formData: FormData) {
     }
   );
 
-  revalidatePath("/espace");
-  revalidatePath("/espace-citoyen");
+  refreshTicketPages();
 }
 
-// Attribuer un ticket à un Agent
 export async function assignReport(formData: FormData) {
   const { supabase, user } = await requireRole(["direction"]);
 
@@ -272,17 +272,17 @@ export async function assignReport(formData: FormData) {
     }
   );
 
-  revalidatePath("/espace");
+  refreshTicketPages();
 }
 
-// Supprimer un ticket : Direction uniquement
 export async function deleteReport(formData: FormData) {
   const { supabase, user } = await requireRole(["direction"]);
 
   const reportId = String(formData.get("report_id") || "").trim();
+  const confirmation = String(formData.get("confirmation") || "");
 
-  if (!reportId) {
-    throw new Error("Identifiant du ticket manquant.");
+  if (!reportId || confirmation !== "SUPPRIMER") {
+    throw new Error("Confirmation de suppression invalide.");
   }
 
   const { data: report, error: fetchError } = await supabase
@@ -295,19 +295,10 @@ export async function deleteReport(formData: FormData) {
     throw new Error("Ticket introuvable.");
   }
 
-  const { error: deleteError } = await supabase
-    .from("reports")
-    .delete()
-    .eq("id", reportId);
-
-  if (deleteError) {
-    throw new Error("Suppression impossible : " + deleteError.message);
-  }
-
   await logActivity(
     supabase,
     user!.id,
-    "report_deleted",
+    "report_deletion_requested",
     "report",
     reportId,
     {
@@ -319,11 +310,18 @@ export async function deleteReport(formData: FormData) {
     }
   );
 
-  revalidatePath("/espace");
-  revalidatePath("/espace-citoyen");
+  const { error: deleteError } = await supabase
+    .from("reports")
+    .delete()
+    .eq("id", reportId);
+
+  if (deleteError) {
+    throw new Error("Suppression impossible : " + deleteError.message);
+  }
+
+  refreshTicketPages();
 }
 
-// Ancienne fonction conservée
 export async function createReport(formData: FormData) {
   const supabase = await import("@/lib/supabase/server").then(
     (m) => m.createClient()
