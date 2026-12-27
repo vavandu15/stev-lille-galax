@@ -110,19 +110,72 @@ export async function publishPost(formData: FormData) {
     throw new Error("Titre et texte obligatoires.");
   }
 
-  const { error } = await supabase.from("posts").insert({
-    title,
-    body,
-    published: true,
-    created_by: user!.id,
-  });
+  const files = formData
+    .getAll("photos")
+    .filter((item): item is File => item instanceof File && item.size > 0);
 
-  if (error) throw new Error(error.message);
+  if (files.length > 10) {
+    throw new Error("10 photos maximum par actualité.");
+  }
+
+  const imageUrls: string[] = [];
+  const uploadedPaths: string[] = [];
+
+  try {
+    for (const file of files) {
+      if (file.size > 8 * 1024 * 1024) {
+        throw new Error(`La photo ${file.name} dépasse 8 Mo.`);
+      }
+
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        throw new Error(`Format non accepté pour ${file.name}.`);
+      }
+
+      const ext =
+        file.type === "image/png"
+          ? "png"
+          : file.type === "image/webp"
+            ? "webp"
+            : "jpg";
+
+      const path = `${user!.id}/${crypto.randomUUID()}.${ext}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("posts")
+        .upload(path, file, {
+          contentType: file.type,
+          upsert: false,
+        });
+
+      if (uploadError) throw new Error(uploadError.message);
+
+      uploadedPaths.push(path);
+
+      const { data } = supabase.storage.from("posts").getPublicUrl(path);
+
+      imageUrls.push(data.publicUrl);
+    }
+
+    const { error } = await supabase.from("posts").insert({
+      title,
+      body,
+      image_urls: imageUrls,
+      published: true,
+      created_by: user!.id,
+    });
+
+    if (error) throw new Error(error.message);
+  } catch (error) {
+    if (uploadedPaths.length > 0) {
+      await supabase.storage.from("posts").remove(uploadedPaths);
+    }
+
+    throw error;
+  }
 
   revalidatePath("/");
   revalidatePath("/espace");
 }
-
 export async function replyToReport(formData: FormData) {
   const { supabase, user } = await requireRole(["direction"]);
 
