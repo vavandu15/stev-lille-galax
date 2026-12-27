@@ -38,36 +38,38 @@ async function checkCitizenAccess() {
 }
 
 export async function createReport(formData: FormData) {
-  const category = String(formData.get("category") ?? "");
+  const visibility = String(formData.get("visibility") ?? "");
   const description = String(formData.get("description") ?? "").trim();
 
-  const allowedCategories = [
-    "Demande d’intervention",
-    "Signalement",
-    "Demande d’information",
-    "Autre",
-  ];
+  const allowedVisibilities = ["internal", "public"];
 
-  if (!allowedCategories.includes(category)) {
-    throw new Error("Catégorie invalide.");
+  if (!allowedVisibilities.includes(visibility)) {
+    throw new Error("Catégorie de ticket invalide.");
   }
 
   if (description.length < 10 || description.length > 3000) {
-    throw new Error("La description doit contenir entre 10 et 3000 caractères.");
+    throw new Error(
+      "La description doit contenir entre 10 et 3000 caractères."
+    );
   }
 
   const { supabase, user } = await checkCitizenAccess();
+
+  const category =
+    visibility === "internal"
+      ? "interne (incidents avec un employé, contactes privées, questions etc... -> pour la direction)"
+      : "public (demande d'intervention, signaler un problème en ville -> informer les employés)";
 
   const { error } = await supabase.from("reports").insert({
     user_id: user.id,
     category,
     description,
-    visibility: "public",
+    visibility,
     status: "Nouveau",
   });
 
   if (error) {
-    throw new Error("Impossible de créer la demande.");
+    throw new Error("Impossible de créer le ticket.");
   }
 
   revalidatePath("/espace-citoyen");
@@ -84,17 +86,17 @@ export async function sendReportMessage(formData: FormData) {
 
   const { supabase, user } = await checkCitizenAccess();
 
-  // Vérifie que cette demande appartient bien au citoyen.
+  // Le citoyen peut répondre à ses propres tickets,
+  // qu'ils soient internes ou publics.
   const { data: report, error: reportError } = await supabase
     .from("reports")
     .select("id")
     .eq("id", reportId)
     .eq("user_id", user.id)
-    .eq("visibility", "public")
     .maybeSingle();
 
   if (reportError || !report) {
-    throw new Error("Demande introuvable ou accès refusé.");
+    throw new Error("Ticket introuvable ou accès refusé.");
   }
 
   const { error } = await supabase.from("report_messages").insert({
