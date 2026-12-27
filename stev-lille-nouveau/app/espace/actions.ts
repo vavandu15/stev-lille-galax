@@ -199,6 +199,47 @@ export async function updatePost(formData: FormData) {
   revalidatePath("/");
   revalidatePath("/espace");
 }
+export async function deletePost(formData: FormData) {
+  const { supabase, user } = await requireRole(["direction"]);
+
+  const id = String(formData.get("id") || "").trim();
+  const confirmation = String(formData.get("confirmation") || "");
+
+  if (!id || confirmation !== "SUPPRIMER") {
+    throw new Error("Confirmation de suppression invalide.");
+  }
+
+  const { data: post, error: fetchError } = await supabase
+    .from("posts")
+    .select("id, title, image_urls")
+    .eq("id", id)
+    .single();
+
+  if (fetchError || !post) {
+    throw new Error("Actualité introuvable.");
+  }
+
+  await logActivity(
+    supabase,
+    user!.id,
+    "post_deleted",
+    "post",
+    id,
+    { title: post.title }
+  );
+
+  const { error: deleteError } = await supabase
+    .from("posts")
+    .delete()
+    .eq("id", id);
+
+  if (deleteError) {
+    throw new Error(deleteError.message);
+  }
+
+  revalidatePath("/");
+  revalidatePath("/espace");
+}
 export async function replyToReport(formData: FormData) {
   const { supabase, user } = await requireRole(["direction"]);
 
