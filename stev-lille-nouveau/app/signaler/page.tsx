@@ -9,22 +9,21 @@ export default async function ReportPage() {
 
   const {
     data: { user },
+    error,
   } = await supabase.auth.getUser();
 
-  // Connexion Discord obligatoire
-  if (!user) {
-    redirect("/connexion?redirectTo=/signaler");
+  if (error || !user) {
+    redirect("/connexion");
   }
 
-  // Vérifier que le compte est bien un citoyen
-  const { data: citizen } = await supabase
+  const { data: citizen, error: citizenError } = await supabase
     .from("citizen_profiles")
     .select("id")
     .eq("id", user.id)
     .maybeSingle();
 
-  if (!citizen) {
-    redirect("/espace-citoyen");
+  if (citizenError || !citizen) {
+    redirect("/connexion");
   }
 
   return (
@@ -32,19 +31,14 @@ export default async function ReportPage() {
       <header className="topbar wrap">
         <Link className="brand" href="/">
           <span className="brand-icon">S</span>
-          <span>
-            STEV <small>LILLE · GALAX RP</small>
-          </span>
+          <span>STEV <small>LILLE · GALAX RP</small></span>
         </Link>
         <Link href="/">Accueil</Link>
       </header>
 
       <section className="wrap page-content narrow">
         <span className="kicker green">ESPACE CITOYENS</span>
-
-        <h1>
-          Créer un <em>ticket</em>
-        </h1>
+        <h1>Créer un <em>ticket</em></h1>
 
         <p className="lead">
           Connecté à ton compte Discord, tu peux contacter la Direction
@@ -54,15 +48,12 @@ export default async function ReportPage() {
         <form action={createReport} className="form panel">
           <label>
             Catégorie
-
             <select name="visibility" required defaultValue="">
               <option value="">Choisir une catégorie</option>
-
               <option value="internal">
                 interne (incidents avec un employé, contactes privées,
                 questions etc... -&gt; pour la direction)
               </option>
-
               <option value="public">
                 public (demande d'intervention, signaler un problème en
                 ville -&gt; informer les employés)
@@ -81,12 +72,6 @@ export default async function ReportPage() {
             />
           </label>
 
-          <p className="hint">
-            Les tickets internes sont réservés à la Direction et à leur
-            auteur. Les tickets publics peuvent également être consultés
-            par les Agents.
-          </p>
-
           <button className="button" type="submit">
             Envoyer le ticket
           </button>
@@ -95,3 +80,4 @@ export default async function ReportPage() {
     </main>
   );
 }
+
