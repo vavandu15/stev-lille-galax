@@ -439,6 +439,78 @@ export default async function StaffArea() {
 </form>
 
               <div className="section-heading compact">
+  <h2>Actualités publiées ({posts?.length ?? 0})</h2>
+  <p>Modifier ou supprimer les actualités du STEV.</p>
+</div>
+
+<div className="table-list">
+  {posts?.length ? (
+    posts.map((post) => (
+      <article
+        key={post.id}
+        className="panel"
+        style={{ padding: "18px", marginBottom: "15px" }}
+      >
+        <h3>{post.title}</h3>
+        <p>{post.body}</p>
+
+        {post.image_urls?.length > 0 && (
+          <div className="news-gallery">
+            {post.image_urls.map((url: string, index: number) => (
+              <img
+                key={`${post.id}-${index}`}
+                src={url}
+                alt={`${post.title} — photo ${index + 1}`}
+                style={{
+                  width: "120px",
+                  height: "90px",
+                  objectFit: "cover",
+                  borderRadius: "8px",
+                }}
+              />
+            ))}
+          </div>
+        )}
+
+        <small>
+          Publiée le{" "}
+          {new Date(post.created_at).toLocaleDateString("fr-FR")}
+        </small>
+
+        <form action={updatePost} className="form">
+          <input type="hidden" name="id" value={post.id} />
+
+          <label>
+            Modifier le titre
+            <input
+              name="title"
+              defaultValue={post.title}
+              required
+              maxLength={120}
+            />
+          </label>
+
+          <label>
+            Modifier le texte
+            <textarea
+              name="body"
+              defaultValue={post.body}
+              required
+              rows={3}
+            />
+          </label>
+
+          <button className="button" type="submit">
+            Enregistrer les modifications
+          </button>
+        </form>
+      </article>
+    ))
+  ) : (
+    <p className="empty-state">Aucune actualité publiée.</p>
+  )}
+</div>
+              <div className="section-heading compact">
                 <h2>Directions publiées</h2>
               </div>
 
