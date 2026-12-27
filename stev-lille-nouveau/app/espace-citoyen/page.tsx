@@ -17,13 +17,16 @@ export default async function EspaceCitoyen({ searchParams }: Props) {
 
   if (!user) redirect("/connexion");
 
-  // Vérification du blocage, y compris pour les sessions déjà ouvertes.
   const { data: blocked, error: blockError } = await supabase.rpc(
     "is_account_blocked"
   );
 
   if (blockError) {
-    return <main className="container"><p>Impossible de vérifier les autorisations du compte. Réessaie plus tard.</p></main>;
+    return (
+      <main className="container">
+        <p>Impossible de vérifier les autorisations du compte. Réessaie plus tard.</p>
+      </main>
+    );
   }
 
   if (blocked) {
@@ -41,17 +44,20 @@ export default async function EspaceCitoyen({ searchParams }: Props) {
     return (
       <main className="container">
         <h1>Espace citoyen</h1>
-        <p>Ton profil citoyen n'est pas encore configuré. Essaie de te reconnecter avec Discord.</p>
+        <p>
+          Ton profil citoyen n'est pas encore configuré.
+          Essaie de te reconnecter avec Discord.
+        </p>
         <SignOut />
       </main>
     );
   }
 
+  // Le citoyen consulte ses propres tickets internes et publics.
   const { data: reports, error: reportsError } = await supabase
     .from("reports")
-    .select("id, category, description, status, created_at")
+    .select("id, category, description, status, visibility, created_at")
     .eq("user_id", user.id)
-    .eq("visibility", "public")
     .order("created_at", { ascending: false });
 
   const reportIds = (reports ?? []).map((report) => report.id);
@@ -93,18 +99,26 @@ export default async function EspaceCitoyen({ searchParams }: Props) {
         <section className="panel">
           <h2>Déposer une demande</h2>
           <p>
-            Décris le problème ou la demande. La Direction et les agents
-            autorisés pourront la consulter.
+            Choisis le type de ticket et décris ta demande.
           </p>
 
           <form action={createReport} className="form">
-            <label htmlFor="category">Type de demande</label>
-            <select id="category" name="category" required>
-              <option value="">Choisir une catégorie</option>
-              <option value="Demande d’intervention">Demande d’intervention</option>
-              <option value="Signalement">Signalement</option>
-              <option value="Demande d’information">Demande d’information</option>
-              <option value="Autre">Autre</option>
+            <label htmlFor="visibility">Catégorie du ticket</label>
+            <select
+              id="visibility"
+              name="visibility"
+              required
+              defaultValue=""
+            >
+              <option value="" disabled>
+                Choisir une catégorie
+              </option>
+              <option value="internal">
+                interne (incidents avec un employé, contactes privées, questions etc... -&gt; pour la direction)
+              </option>
+              <option value="public">
+                public (demande d'intervention, signaler un problème en ville -&gt; informer les employés)
+              </option>
             </select>
 
             <label htmlFor="description">Description</label>
@@ -146,7 +160,12 @@ export default async function EspaceCitoyen({ searchParams }: Props) {
                   <div>
                     <h3>{report.category}</h3>
                     <p className="muted">
-                      Créée le{" "}
+                      {report.visibility === "internal"
+                        ? "Ticket interne · Direction uniquement"
+                        : "Ticket public · Direction et Agents"}
+                    </p>
+                    <p className="muted">
+                      Créé le{" "}
                       {new Date(report.created_at).toLocaleString("fr-FR")}
                     </p>
                   </div>
