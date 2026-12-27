@@ -9,7 +9,7 @@ export default async function Home() {
 
   const { data: posts } = await supabase
     .from("posts")
-    .select("id,title,body,created_at")
+    .select("id,title,body,created_at,image_urls")
     .eq("published", true)
     .order("created_at", { ascending: false })
     .limit(3);
