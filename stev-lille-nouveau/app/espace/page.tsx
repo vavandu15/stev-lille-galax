@@ -31,6 +31,13 @@ export default async function StaffArea() {
   }
 
   const isDirection = profile.role === "direction";
+    const { data: posts } = isDirection
+    ? await supabase
+        .from("posts")
+        .select("id,title,body,image_urls,created_at")
+        .order("created_at", { ascending: false })
+        .limit(50)
+    : { data: [] };
 
   const { data: directions } = isDirection
     ? await supabase
