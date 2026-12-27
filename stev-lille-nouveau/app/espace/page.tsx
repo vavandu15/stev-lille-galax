@@ -399,19 +399,36 @@ export default async function StaffArea() {
                 <h2>Publier une actualité</h2>
               </div>
 
-              <form action={publishPost} className="form panel">
-                <label>
-                  Titre
-                  <input name="title" required maxLength={120} />
-                </label>
-                <label>
-                  Texte
-                  <textarea name="body" required rows={3} />
-                </label>
-                <button className="button" type="submit">
-                  Publier l'actualité
-                </button>
-              </form>
+              
+<form
+  action={publishPost}
+  className="form panel"
+  encType="multipart/form-data"
+>
+  <label>
+    Titre
+    <input name="title" required maxLength={120} />
+  </label>
+
+  <label>
+    Texte
+    <textarea name="body" required rows={3} />
+  </label>
+
+  <label>
+    Photos de l'actualité (10 maximum, 8 Mo chacune)
+    <input
+      name="photos"
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      multiple
+    />
+  </label>
+
+  <button className="button" type="submit">
+    Publier l'actualité
+  </button>
+</form>
 
               <div className="section-heading compact">
                 <h2>Directions publiées</h2>
