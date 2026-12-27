@@ -1,10 +1,7 @@
-
-import Link from "next/link";
-import { redirect } from "next/navigation";
-import { getCurrentProfile } from "@/lib/auth";
 import {
   publishDirection,
   publishPost,
+  updatePost,
   replyToReport,
   updateReportStatus,
   deleteReport,
