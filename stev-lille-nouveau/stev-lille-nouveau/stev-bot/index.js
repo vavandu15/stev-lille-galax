@@ -84,7 +84,7 @@ async function getNotificationText(notification) {
   ];
 
   if (notification.event_type === "report_reply") {
-    lines.push("La Direction a répondu à votre ticket.");
+    lines.push("Nouvelle réponse dans votre ticket.");
     lines.push(`Catégorie : ${category}`);
     if (replyMessage) {
       lines.push("");
