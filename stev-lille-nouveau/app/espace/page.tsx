@@ -552,14 +552,48 @@ export default async function StaffArea() {
             </>
           )}
 
-          <div id="interventions" className="section-heading compact">
-            <h2>Interventions & planning</h2>
-            <p>
-              {isDirection
-                ? "Consulter les interventions du service."
-                : "Consulter les interventions qui te sont attribuées."}
-            </p>
-          </div>
+          
+<div id="interventions" className="section-heading compact">
+  <h2>Interventions & planning</h2>
+  <p>
+    {isDirection
+      ? "Consulter et organiser les interventions du service."
+      : "Consulter les interventions qui te sont attribuées."}
+  </p>
+</div>
+
+{isDirection && (
+  <form action={createIntervention} className="panel">
+    <h3>Créer une intervention</h3>
+
+    <label htmlFor="intervention-title">Titre</label>
+    <input
+      id="intervention-title"
+      name="title"
+      type="text"
+      required
+      placeholder="Ex : Entretien d'un espace vert"
+    />
+
+    <label htmlFor="intervention-description">Description</label>
+    <textarea
+      id="intervention-description"
+      name="description"
+      required
+      placeholder="Décris l'intervention à réaliser..."
+    />
+
+    <label htmlFor="intervention-date">Date prévue</label>
+    <input
+      id="intervention-date"
+      name="scheduled_at"
+      type="datetime-local"
+    />
+
+    <button type="submit">Créer l'intervention</button>
+  </form>
+)}
+
 
           <div className="table-list">
             {interventions?.length ? (
