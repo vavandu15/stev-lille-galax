@@ -1,3 +1,4 @@
+import { createIntervention } from "./action";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth";
