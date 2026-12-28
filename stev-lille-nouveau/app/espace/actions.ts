@@ -460,3 +460,46 @@ export async function createReport(formData: FormData) {
 
   revalidatePath("/signaler");
 }
+
+
+export async function createIntervention(formData: FormData) {
+  const { supabase, user } = await requireRole(["direction"]);
+
+  const title = String(formData.get("title") || "").trim();
+  const description = String(formData.get("description") || "").trim();
+  const scheduledAt = String(formData.get("scheduled_at") || "").trim();
+  const assignedTo = String(formData.get("assigned_to") || "").trim();
+
+  if (!title || !description) {
+    throw new Error("Titre et description obligatoires.");
+  }
+
+  const { data, error } = await supabase
+    .from("interventions")
+    .insert({
+      title,
+      description,
+      status: "Planifiée",
+      scheduled_at: scheduledAt
+        ? new Date(scheduledAt).toISOString()
+        : null,
+      assigned_to: assignedTo || null,
+    })
+    .select("id")
+    .single();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  await logActivity(
+    supabase,
+    user!.id,
+    "intervention_created",
+    "intervention",
+    data.id,
+    { title }
+  );
+
+  revalidatePath("/espace");
+}
