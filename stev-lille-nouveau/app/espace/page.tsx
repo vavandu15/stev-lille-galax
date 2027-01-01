@@ -636,6 +636,11 @@ const { data: sessions } = await supabase
           </div>
         <section id="sessions" className="staff-section">
           <h2>Sessions</h2>
+          <p>
+  DEBUG : rôle = {profile.role} |
+  autorisation = {String(profile.can_create_sessions)} |
+  affichage = {String(canCreateSessions)}
+</p>
           {canCreateSessions && (
   <form action={createSession} className="form panel">
     <h3>Créer une session</h3>
