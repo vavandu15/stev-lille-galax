@@ -628,6 +628,40 @@ const { data: sessions } = await supabase
           </div>
         <section id="sessions" className="staff-section">
           <h2>Sessions</h2>
+          {canCreateSessions && (
+  <form action={createSession} className="form panel">
+    <h3>Créer une session</h3>
+
+    <label>
+      Titre de la session
+      <input name="title" required maxLength={120} />
+    </label>
+
+    <label>
+      Date et heure de début
+      <input name="scheduled_at" type="datetime-local" required />
+    </label>
+
+    <label>
+      Date et heure de fin
+      <input name="ends_at" type="datetime-local" required />
+    </label>
+
+    <label>
+      Lieu du rendez-vous
+      <input name="meeting_location" required maxLength={200} />
+    </label>
+
+    <label>
+      Missions prévues
+      <textarea name="missions" required rows={4} />
+    </label>
+
+    <button className="button" type="submit">
+      Créer la session
+    </button>
+  </form>
+)}
           <p className="hint">
             Consulte les sessions organisées par la Direction.
           </p>
