@@ -689,6 +689,28 @@ const { data: sessions } = await supabase
     <small>
       Organisée par : {session.organizer_discord_username}
     </small>
+    {isDirection && (
+  <div>
+    <b>Participants :</b>
+    {sessionParticipants?.filter(
+      (participant) => participant.session_id === session.id
+    ).length ? (
+      <ul>
+        {sessionParticipants
+          .filter((participant) => participant.session_id === session.id)
+          .map((participant) => (
+            <li key={participant.session_id + participant.discord_username}>
+              {participant.discord_username}
+              {" · Inscrit le "}
+              {new Date(participant.joined_at).toLocaleString("fr-FR")}
+            </li>
+          ))}
+      </ul>
+    ) : (
+      <p>Aucun participant pour le moment.</p>
+    )}
+  </div>
+)}
 
     <form action={joinSession}>
       <input
