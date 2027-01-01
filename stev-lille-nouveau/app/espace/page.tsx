@@ -625,7 +625,35 @@ export default async function StaffArea() {
               </p>
             )}
           </div>
+        <section id="sessions" className="staff-section">
+          <h2>Sessions</h2>
+          <p className="hint">
+            Consulte les sessions organisées par la Direction.
+          </p>
 
+          <div className="table-list">
+            {sessions?.length ? (
+              sessions.map((session) => (
+                <article key={session.id}>
+                  <b>{session.title}</b>
+                  <p>{session.missions}</p>
+                  <small>
+                    Début :{" "}
+                    {new Date(session.scheduled_at).toLocaleString("fr-FR")}
+                    {" · "}Fin :{" "}
+                    {new Date(session.ends_at).toLocaleString("fr-FR")}
+                  </small>
+                  <p>Lieu : {session.meeting_location}</p>
+                  <small>
+                    Organisée par : {session.organizer_discord_username}
+                  </small>
+                </article>
+              ))
+            ) : (
+              <p className="empty-state">Aucune session prévue.</p>
+            )}
+          </div>
+        </section>
           <p className="hint">
             Les droits d'accès sont contrôlés par les règles de sécurité
             Supabase.
