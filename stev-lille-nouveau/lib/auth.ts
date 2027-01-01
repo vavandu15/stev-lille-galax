@@ -6,11 +6,12 @@ export async function getCurrentProfile() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { supabase, user: null, profile: null };
-  const { data: profile } = await supabase
+  const { data: profile, error } = await supabase
     .from("profiles")
 .select("id, display_name, role, can_create_sessions")
 .eq("id", user.id)
 .maybeSingle();
+  console.log("PROFIL SESSION :", profile, error);
   return { supabase, user, profile };
 }
 
