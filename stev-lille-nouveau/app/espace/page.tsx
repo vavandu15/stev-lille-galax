@@ -670,21 +670,32 @@ const { data: sessions } = await supabase
           <div className="table-list">
             {sessions?.length ? (
               sessions.map((session) => (
-                <article key={session.id}>
-                  <b>{session.title}</b>
-                  <p>{session.missions}</p>
-                  <small>
-                    Début :{" "}
-                    {new Date(session.scheduled_at).toLocaleString("fr-FR")}
-                    {" · "}Fin :{" "}
-                    {new Date(session.ends_at).toLocaleString("fr-FR")}
-                  </small>
-                  <p>Lieu : {session.meeting_location}</p>
-                  <small>
-                    Organisée par : {session.organizer_discord_username}
-                  </small>
-                </article>
-              ))
+  <article key={session.id}>
+    <b>{session.title}</b>
+    <p>{session.missions}</p>
+    <small>
+      Début :{" "}
+      {new Date(session.scheduled_at).toLocaleString("fr-FR")}
+      {" · "}Fin :{" "}
+      {new Date(session.ends_at).toLocaleString("fr-FR")}
+    </small>
+    <p>Lieu : {session.meeting_location}</p>
+    <small>
+      Organisée par : {session.organizer_discord_username}
+    </small>
+
+    <form action={joinSession}>
+      <input
+        type="hidden"
+        name="session_id"
+        value={session.id}
+      />
+      <button className="button" type="submit">
+        Participer à cette session
+      </button>
+    </form>
+  </article>
+))
             ) : (
               <p className="empty-state">Aucune session prévue.</p>
             )}
