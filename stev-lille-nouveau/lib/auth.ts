@@ -12,6 +12,7 @@ export async function getCurrentProfile() {
 .eq("id", user.id)
 .maybeSingle();
   console.log("PROFIL SESSION :", profile, error);
+  console.log("GET CURRENT PROFILE EXECUTED");
   return { supabase, user, profile };
 }
 
