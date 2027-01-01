@@ -569,3 +569,45 @@ export async function createSession(formData: FormData) {
 
   revalidatePath("/espace");
 }
+export async function joinSession(formData: FormData) {
+  const { supabase, user, profile } = await requireRole([
+    "agent",
+    "direction",
+  ]);
+
+  const sessionId = String(formData.get("session_id") || "").trim();
+
+  if (!sessionId) {
+    throw new Error("Session introuvable.");
+  }
+
+  const { data: session, error: sessionError } = await supabase
+    .from("sessions")
+    .select("id")
+    .eq("id", sessionId)
+    .single();
+
+  if (sessionError || !session) {
+    throw new Error("Cette session n'existe pas.");
+  }
+
+  const { error } = await supabase
+    .from("session_participants")
+    .upsert(
+      {
+        session_id: sessionId,
+        profile_id: user.id,
+        discord_username: profile.display_name || "Membre STEV",
+      },
+      {
+        onConflict: "session_id,profile_id",
+        ignoreDuplicates: true,
+      }
+    );
+
+  if (error) {
+    throw new Error("Inscription impossible : " + error.message);
+  }
+
+  revalidatePath("/espace");
+}
