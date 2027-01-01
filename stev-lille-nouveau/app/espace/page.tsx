@@ -115,22 +115,21 @@ export default async function StaffArea() {
   };
 
   let interventionQuery = supabase
-    .from("interventions")
-    .select("id,title,description,status,scheduled_at")
-    .order("scheduled_at", { ascending: true })
-    .limit(12);
+  .from("interventions")
+  .select("id,title,description,status,scheduled_at")
+  .order("scheduled_at", { ascending: true })
+  .limit(12);
 
-  if (!isDirection) {
-      const { data: interventions } = await interventionQuery;
+if (!isDirection) {
+  interventionQuery = interventionQuery.eq("assigned_to", user.id);
+}
 
-  const { data: sessions } = await supabase
-    .from("sessions")
-    .select("id,title,scheduled_at,ends_at,meeting_location,missions,organizer_id,organizer_discord_username")
-    .order("scheduled_at", { ascending: true });
-    interventionQuery = interventionQuery.eq("assigned_to", user.id);
-  }
+const { data: interventions } = await interventionQuery;
 
-  const { data: interventions } = await interventionQuery;
+const { data: sessions } = await supabase
+  .from("sessions")
+  .select("id,title,scheduled_at,ends_at,meeting_location,missions,organizer_id,organizer_discord_username")
+  .order("scheduled_at", { ascending: true });
 
   const renderReport = (report: NonNullable<typeof reports>[number]) => {
     const reportMessages =
