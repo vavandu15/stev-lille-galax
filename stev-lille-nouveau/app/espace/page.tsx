@@ -12,8 +12,9 @@ import {
   updateReportStatus,
   deleteReport,
   createSession,
+  joinSession,
 } from "./actions";
-
+  
 import SignOut from "./signout";
 export default async function StaffArea() {
   const { supabase, user, profile } = await getCurrentProfile();
