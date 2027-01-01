@@ -7,7 +7,10 @@ export async function getCurrentProfile() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { supabase, user: null, profile: null };
   const { data: profile } = await supabase
-    .from("profiles").select("id, display_name, role").eq("id", user.id).maybeSingle();
+    .from("profiles")
+.select("id, display_name, role, can_create_sessions")
+.eq("id", user.id)
+.maybeSingle();
   return { supabase, user, profile };
 }
 
