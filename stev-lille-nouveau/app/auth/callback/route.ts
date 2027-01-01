@@ -12,7 +12,9 @@ const RAILWAY_URL =
   "https://stev-lille-galax-eoi457qeg-vavavndu15.vercel.app";
 
 function redirectTo(path: string) {
-  return NextResponse.redirect(new URL(path, RAILWAY_URL));
+  return NextResponse.redirect(
+  new URL(path, "https://stev-lille-galax-eoi457qeg-vavavndu15.vercel.app")
+);
 }
 
 async function rejectLogin(
