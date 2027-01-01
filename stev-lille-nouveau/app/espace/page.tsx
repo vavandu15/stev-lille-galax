@@ -275,6 +275,7 @@ export default async function StaffArea() {
             <a href="#dashboard">⌂ Tableau de bord</a>
             <a href="#interventions">▤ Interventions</a>
             <a href="#interventions">▦ Planning</a>
+            <a href="#sessions">▣ Sessions</a>
             <a href="/directions">⌖ Directions</a>
             {isDirection && (
               <>
