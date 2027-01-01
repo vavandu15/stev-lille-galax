@@ -503,3 +503,69 @@ export async function createIntervention(formData: FormData) {
 
   revalidatePath("/espace");
 }
+export async function createSession(formData: FormData) {
+  const { supabase, user, profile } = await requireRole([
+    "agent",
+    "direction",
+  ]);
+
+  if (profile.can_create_sessions !== true) {
+    throw new Error("Tu n'as pas le rôle Discord autorisé.");
+  }
+
+  const title = String(formData.get("title") || "").trim();
+  const scheduledAt = String(formData.get("scheduled_at") || "").trim();
+  const endsAt = String(formData.get("ends_at") || "").trim();
+  const meetingLocation = String(
+    formData.get("meeting_location") || ""
+  ).trim();
+  const missions = String(formData.get("missions") || "").trim();
+
+  if (
+    !title ||
+    !scheduledAt ||
+    !endsAt ||
+    !meetingLocation ||
+    !missions
+  ) {
+    throw new Error("Tous les champs sont obligatoires.");
+  }
+
+  const startDate = new Date(scheduledAt);
+  const endDate = new Date(endsAt);
+
+  if (
+    Number.isNaN(startDate.getTime()) ||
+    Number.isNaN(endDate.getTime()) ||
+    endDate <= startDate
+  ) {
+    throw new Error("Les dates de la session sont invalides.");
+  }
+
+  const { data: session, error } = await supabase
+    .from("sessions")
+    .insert({
+      title,
+      scheduled_at: startDate.toISOString(),
+      ends_at: endDate.toISOString(),
+      meeting_location: meetingLocation,
+      missions,
+      organizer_id: user.id,
+      organizer_discord_username: profile.display_name || "Membre STEV",
+    })
+    .select("id")
+    .single();
+
+  if (error) throw new Error(error.message);
+
+  await logActivity(
+    supabase,
+    user.id,
+    "session_created",
+    "session",
+    session.id,
+    { title }
+  );
+
+  revalidatePath("/espace");
+}
