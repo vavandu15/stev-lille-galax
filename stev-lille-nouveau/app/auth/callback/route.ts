@@ -11,7 +11,7 @@ const SESSION_CREATOR_ROLE_ID = "1576643878398984292";
 const RAILWAY_URL =
   "https://stev-lille-galax-eoi457qeg-vavavndu15.vercel.app";
 
-ffunction redirectTo(path: string) {
+function redirectTo(path: string) {
   return NextResponse.redirect(
     new URL(
       path,
