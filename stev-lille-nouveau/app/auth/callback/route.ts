@@ -8,9 +8,6 @@ const DIRECTION_ROLE_ID = "1577012044157288549";
 const AGENT_ROLE_ID = "1575273361884319904";
 const SESSION_CREATOR_ROLE_ID = "1576643878398984292";
 
-const RAILWAY_URL =
-  "https://stev-lille-galax-eoi457qeg-vavavndu15.vercel.app";
-
 function redirectTo(path: string) {
   return NextResponse.redirect(
     new URL(
