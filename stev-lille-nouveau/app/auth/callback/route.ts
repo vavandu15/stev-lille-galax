@@ -43,6 +43,9 @@ export async function GET(request: Request) {
   }
 
   const providerToken = data.session.provider_token;
+  console.log("[AUTH CALLBACK] Callback atteint");
+console.log("[AUTH CALLBACK] Provider token présent :", !!providerToken);
+console.log("[AUTH CALLBACK] URL Vercel :", process.env.NEXT_PUBLIC_SITE_URL);
 
   if (!providerToken) {
     return rejectLogin(supabase, "discord");
