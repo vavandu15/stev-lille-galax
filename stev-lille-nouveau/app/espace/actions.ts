@@ -576,7 +576,9 @@ export async function joinSession(formData: FormData) {
     "agent",
     "direction",
   ]);
-
+  if (!profile) {
+    throw new Error("Profil introuvable.");
+  }
   const sessionId = String(formData.get("session_id") || "").trim();
 
   if (!sessionId) {
