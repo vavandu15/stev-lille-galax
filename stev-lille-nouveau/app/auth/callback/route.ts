@@ -197,15 +197,16 @@ export async function GET(request: Request) {
   }
 
   const { error: profileError } = await admin
-    .from("profiles")
-    .upsert(
-      {
-        id: data.user.id,
-        display_name: displayName,
-        role,
-      },
-      { onConflict: "id" }
-    );
+  .from("profiles")
+  .upsert(
+    {
+      id: data.user.id,
+      display_name: displayName,
+      role,
+      can_create_sessions: canCreateSessions,
+    },
+    { onConflict: "id" }
+  );
 
   if (profileError) {
     console.error("Erreur création profil professionnel :", profileError);
