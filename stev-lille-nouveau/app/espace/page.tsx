@@ -11,6 +11,7 @@ import {
   replyToReport,
   updateReportStatus,
   deleteReport,
+  createSession,
 } from "./actions";
 
 import SignOut from "./signout";
