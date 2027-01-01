@@ -14,8 +14,9 @@ async function signInWithDiscord() {
 
   if (!host) redirect("/connexion?erreur=discord");
 
-  const protocol = headerList.get("x-forwarded-proto") || "https";
-const origin = `${protocol}://${host}`;
+  const origin =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  "https://stev-lille-galax-eoi457qeg-vavavndu15.vercel.app";
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "discord",
