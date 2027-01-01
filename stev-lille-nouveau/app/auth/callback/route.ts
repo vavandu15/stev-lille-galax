@@ -11,10 +11,13 @@ const SESSION_CREATOR_ROLE_ID = "1576643878398984292";
 const RAILWAY_URL =
   "https://stev-lille-galax-eoi457qeg-vavavndu15.vercel.app";
 
-function redirectTo(path: string) {
+ffunction redirectTo(path: string) {
   return NextResponse.redirect(
-  new URL(path, "https://stev-lille-galax-eoi457qeg-vavavndu15.vercel.app")
-);
+    new URL(
+      path,
+      "https://stev-lille-galax-l319auxjl-vavavndu15.vercel.app"
+    )
+  );
 }
 
 async function rejectLogin(
