@@ -133,6 +133,12 @@ const { data: sessions } = await supabase
   .from("sessions")
   .select("id,title,scheduled_at,ends_at,meeting_location,missions,organizer_id,organizer_discord_username")
   .order("scheduled_at", { ascending: true });
+  const { data: sessionParticipants } = isDirection
+  ? await supabase
+      .from("session_participants")
+      .select("session_id,discord_username,joined_at")
+      .order("joined_at", { ascending: true })
+  : { data: [] };
 
   const renderReport = (report: NonNullable<typeof reports>[number]) => {
     const reportMessages =
