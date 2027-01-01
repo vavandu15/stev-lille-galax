@@ -299,8 +299,9 @@ export default async function StaffArea() {
           <summary>☰ Menu de navigation</summary>
           <nav>
             <a href="#dashboard">Tableau de bord</a>
-            <a href="#interventions">Interventions</a>
-            <a href="/directions">Directions</a>
+          <a href="#interventions">Interventions</a>
+          <a href="#sessions">Sessions</a>
+          <a href="/directions">Directions</a>
             {isDirection && (
               <>
                 <a href="#active-reports">Tickets actifs</a>
