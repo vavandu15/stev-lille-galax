@@ -41,7 +41,6 @@ export async function GET(request: Request) {
   }
 
   const providerToken = data.session.provider_token;
-  console.log("CALLBACK VERCEL - providerToken présent :", !!providerToken);
 
   if (!providerToken) {
     return rejectLogin(supabase, "discord");
