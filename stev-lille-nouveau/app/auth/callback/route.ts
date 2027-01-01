@@ -133,7 +133,7 @@ export async function GET(request: Request) {
 
     const isDirection = roles.includes(DIRECTION_ROLE_ID);
     const isAgent = roles.includes(AGENT_ROLE_ID);
-    const canCreateSessions = roles.includes(SESSION_CREATOR_ROLE_ID);
+    canCreateSessions = roles.includes(SESSION_CREATOR_ROLE_ID);
 
     if (isDirection) {
       role = "direction";
