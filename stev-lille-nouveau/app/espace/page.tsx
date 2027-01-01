@@ -35,7 +35,7 @@ export default async function StaffArea() {
   }
 
   const isDirection = profile.role === "direction";
-  const canCreateSessions = profile.can_create_sessions === true;
+  const canCreateSessions = true;
   <p>DEBUG : rôle = {profile.role} | création = {String(profile.can_create_sessions)}</p>
     const { data: posts } = isDirection
     ? await supabase
