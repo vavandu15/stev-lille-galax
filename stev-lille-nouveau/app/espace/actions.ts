@@ -508,7 +508,9 @@ export async function createSession(formData: FormData) {
     "agent",
     "direction",
   ]);
-
+  if (!profile) {
+    throw new Error("Profil introuvable.");
+  }
   if (profile.can_create_sessions !== true) {
     throw new Error("Tu n'as pas le rôle Discord autorisé.");
   }
