@@ -108,6 +108,7 @@ export async function GET(request: Request) {
   }
 
   // 3. Vérifier les rôles Discord dans le serveur STEV
+  let canCreateSessions = false;
   const memberResponse = await fetch(
     `https://discord.com/api/v10/users/@me/guilds/${GUILD_ID}/member`,
     {
