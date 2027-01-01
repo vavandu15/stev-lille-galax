@@ -14,7 +14,8 @@ async function signInWithDiscord() {
 
   if (!host) redirect("/connexion?erreur=discord");
 
-  const origin = "https://stev-lille-galax.up.railway.app";
+  const protocol = headerList.get("x-forwarded-proto") || "https";
+const origin = `${protocol}://${host}`;
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "discord",
